@@ -1,17 +1,70 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parle · TCF</title><link rel="stylesheet" href="popup.css"></head>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Parle · TCF</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
 <body>
-<header><div class="logo">P<span>.</span></div><div><h1>Parle</h1><p>TCF · 法语朗读</p></div><span class="locale">FR</span></header>
+<header>
+  <div class="header-copy">
+    <h1>Parle<span>.</span></h1>
+    <p>我的法语朗读小助手</p>
+    <span class="locale">Français · FR</span>
+  </div>
+  <div class="mascot" aria-hidden="true">
+    <i class="twinkle sparkle-one">✧</i><i class="twinkle sparkle-two">✦</i>
+    <span class="ear ear-left"></span><span class="ear ear-right"></span>
+    <span class="puppy-head">
+      <i class="eye eye-left"></i><i class="eye eye-right"></i>
+      <i class="blush blush-left"></i><i class="blush blush-right"></i>
+      <i class="mouth"></i>
+    </span>
+    <span class="cloud cloud-one"></span><span class="cloud cloud-two"></span>
+  </div>
+</header>
 <main>
-<section><label for="readingMode">朗读模式</label><select id="readingMode"><option value="manual">手动 · 选中文字朗读</option><option value="auto">自动 · BonTCF 正确答案</option></select><p class="hint" id="modeHint">手动模式：划线、快捷键或右键朗读。</p><label for="engine">语音引擎</label><select id="engine"><option value="native">本机 / Chrome · 免费</option><option value="cloud">Google Cloud · 高品质</option></select>
-<div id="native"><label for="voice">法语声音</label><select id="voice"><option value="">自动选择法语声音</option></select></div>
-<div id="cloud" hidden><label for="cloudVoice">Google Cloud 声音</label><select id="cloudVoice"><option value="fr-FR-Neural2-A">Neural2 A</option><option value="fr-FR-Neural2-B">Neural2 B</option><option value="fr-FR-Neural2-C">Neural2 C</option><option value="fr-FR-Neural2-D">Neural2 D</option></select>
-<label for="token">本地服务 Token</label><input type="password" id="token" placeholder="终端显示的 Token" autocomplete="off"><p class="hint">需启动随包附带的 cloud/server.py。凭据仅保存在本机。</p></div>
-<div class="row"><label for="rate">语速</label><output id="rateValue">0.90×</output></div><input id="rate" type="range" min="0.5" max="1.5" step="0.05" value=".9">
-<label for="repeat">播放次数</label><select id="repeat"><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option></select>
-<label class="toggle"><input type="checkbox" id="floating" checked> 选中文字时显示朗读按钮</label>
-</section>
-<section class="test"><label for="sample">试听法语</label><textarea id="sample" rows="2">Je voudrais améliorer ma compréhension orale en français.</textarea><div class="actions"><button id="listen">▶ 试听 / 朗读</button><button id="stop" class="secondary">停止</button></div><div id="status" role="status"></div></section>
-<button id="save" class="save">保存设置</button>
-<footer><kbd>⌥ ⇧ R</kbd> 朗读选区 <span>·</span> <kbd>⌥ ⇧ X</kbd> 停止<br>也可通过右键菜单朗读</footer>
-</main><script src="popup.js"></script><script src="popup-mode.js"></script></body></html>
+  <section class="mode-card">
+    <label for="readingMode">朗读模式</label>
+    <select id="readingMode"><option value="manual">手动 · 选中文字朗读</option><option value="auto">自动 · BonTCF 正确答案</option></select>
+    <p class="hint" id="modeHint">手动模式：划线、快捷键或右键朗读。</p>
+  </section>
+
+  <section class="settings">
+    <label for="engine">语音引擎</label>
+    <select id="engine"><option value="native">本机 / Chrome · 免费</option><option value="cloud">Google Cloud · 高品质</option></select>
+    <div id="native"><label for="voice">法语声音</label><select id="voice"><option value="">自动选择法语声音</option></select></div>
+    <div id="cloud" hidden>
+      <label for="cloudVoice">Google Cloud 声音</label>
+      <select id="cloudVoice"><option value="fr-FR-Neural2-A">Neural2 A</option><option value="fr-FR-Neural2-B">Neural2 B</option><option value="fr-FR-Neural2-C">Neural2 C</option><option value="fr-FR-Neural2-D">Neural2 D</option></select>
+      <label for="token">本地服务 Token</label>
+      <input type="password" id="token" placeholder="终端显示的 Token" autocomplete="off">
+      <p class="hint">凭据仅保存在本机。</p>
+    </div>
+    <div class="playback">
+      <div class="speed">
+        <div class="row"><label for="rate">语速</label><output id="rateValue">0.90×</output></div>
+        <input id="rate" type="range" min="0.5" max="1.5" step="0.05" value=".9">
+      </div>
+      <div class="repeat">
+        <label for="repeat">播放次数</label>
+        <select id="repeat"><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option></select>
+      </div>
+    </div>
+    <label class="toggle"><span>选中文字时显示朗读按钮</span><input type="checkbox" id="floating" checked></label>
+  </section>
+
+  <section class="test">
+    <label for="sample">♫ 试听法语</label>
+    <textarea id="sample" rows="2">Je voudrais améliorer ma compréhension orale en français.</textarea>
+    <div class="actions"><button id="listen">▶ 试听 / 朗读</button><button id="stop" class="secondary">停止</button></div>
+    <div id="status" role="status"></div>
+  </section>
+  <button id="save" class="save">保存设置 <span aria-hidden="true">♡</span></button>
+  <footer><kbd>⌥ ⇧ R</kbd> 朗读选区 <span>·</span> <kbd>⌥ ⇧ X</kbd> 停止<br>也可通过右键菜单朗读</footer>
+</main>
+<script src="popup.js"></script>
+<script src="popup-mode.js"></script>
+</body>
+</html>

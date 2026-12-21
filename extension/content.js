@@ -4,11 +4,11 @@
   host.style.cssText = 'all:initial!important;position:fixed!important;z-index:2147483647!important;display:none!important;';
   const root = host.attachShadow({mode:'closed'});
   root.innerHTML = `<style>
-    :host{font-family:system-ui,sans-serif;color:#fff}
-    .bar{display:flex;align-items:center;gap:2px;background:#192d35;padding:4px;border-radius:10px;box-shadow:0 4px 18px #0004;white-space:nowrap}
-    button{font:600 13px system-ui;color:white;background:none;border:0;border-radius:6px;padding:7px 10px;cursor:pointer}
-    button:hover,button:focus-visible{background:#36565d;outline:none}
-    #play{background:#d5e8c2;color:#183c32}#play:hover{background:#e6f4d8}
+    :host{font-family:system-ui,sans-serif;color:#334d70}
+    .bar{display:flex;align-items:center;gap:3px;background:#f1f7ff;border:1px solid #b8d4f1;padding:4px;border-radius:13px;box-shadow:0 4px 16px #6586ae35;white-space:nowrap}
+    button{font:650 13px system-ui;color:#43668e;background:none;border:0;border-radius:9px;padding:7px 10px;cursor:pointer}
+    button:hover,button:focus-visible{background:#dcecff;outline:2px solid #83aada;outline-offset:1px}
+    #play{background:#d4e9ff;color:#345b85}#play:hover{background:#c6e2ff}#stop{background:#f8dce8;color:#8b4b73}
     #status{font:12px system-ui;max-width:240px;white-space:normal;padding:0 7px}
     #status:empty{display:none}
     </style><div class="bar"><button id="play" title="朗读所选法语">🔊 朗读</button><button id="stop" title="停止">■</button><span id="status" role="status"></span></div>`;

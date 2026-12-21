@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.2.0
+- Redesigned the popup in a pastel cloud-and-puppy theme inspired by Cinnamoroll, including a CSS mascot, rounded controls, and a matching selection toolbar.
+- Preserved both reading modes, settings, cloud authentication, and playback behavior.
+
 ## v1.1.0
 - Added opt-in automatic reading of revealed correct answers on BonTCF's reading deduplicated question page.
 - Added manual/automatic mode selector; retained the original manual reading.
