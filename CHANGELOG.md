@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.1
+- Fixed automatic reading when revisiting previously played questions, including after visiting an unanswered question.
+- Kept duplicate playback suppressed while staying on the same question.
+
 ## v1.3.0
 - Added all 30 French (France) Chirp 3 HD voices, grouped by female/male, alongside the original Neural2 options.
 - Preserved playback speed, repeat, auto/manual reading, audio caching, and the shared monthly safety limit.

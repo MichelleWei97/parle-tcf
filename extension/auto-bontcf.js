@@ -26,15 +26,37 @@
     return {key, text};
   }
 
+  // Identify the active question even when its answer is not yet revealed.
+  // Only inspect visible option text containers and their public question IDs.
+  function currentQuestionKey(doc) {
+    const ids = new Set();
+    for (const french of doc.querySelectorAll('.ew-options .ew-opt .ew-opt-header .ew-opt-fr')) {
+      if (!french.getClientRects().length || french.closest('[hidden],[aria-hidden="true"]')) continue;
+      const css = doc.defaultView.getComputedStyle(french);
+      if (css.visibility !== 'visible' || css.display === 'none' || Number(css.opacity) === 0) continue;
+      const id = french.querySelector('[data-canonical-id]')?.getAttribute('data-canonical-id');
+      if (id) ids.add(id);
+    }
+    return ids.size === 1 ? 'question:'+ids.values().next().value : null;
+  }
+
   function createReader(speak, onError = () => {}) {
-    const seen = new Set();
+    let activeKey = null, spoken = false;
     let enabled = false;
     return {
       mode(value) { enabled = value === true; },
-      async observe(answer, visible = true) {
-        if (!enabled || !visible || !answer || seen.has(answer.key)) return false;
-        // Reserve before async playback; mutations from the website and extension can't double-trigger.
-        seen.add(answer.key);
+      async observe(answer, visible = true, questionKey = null) {
+        if (!enabled || !visible) return false;
+        const key = questionKey || answer?.key;
+        // A different question starts a new visit, including when it is unanswered.
+        // A temporarily missing answer or DOM redraw does not reset the visit.
+        if (key && key !== activeKey) {
+          activeKey = key;
+          spoken = false;
+        }
+        if (!answer || spoken) return false;
+        // Reserve before async playback; mutations can't double-trigger.
+        spoken = true;
         try { await speak(answer.text); }
         catch (error) { onError(error); }
         return true;
@@ -44,7 +66,7 @@
 
   // Allows the deterministic detector/duplicate guard to be tested without a browser.
   if (typeof module === 'object' && module.exports) {
-    module.exports = {currentAnswer, createReader};
+    module.exports = {currentAnswer, currentQuestionKey, createReader};
     return;
   }
 
@@ -69,7 +91,7 @@
     pending = null;
     if (!enabled || document.visibilityState !== 'visible' ||
         !/^\/practice\/reading\/dedupe(?:\/|$)/.test(location.pathname)) return;
-    reader.observe(currentAnswer(document), true);
+    reader.observe(currentAnswer(document), true, currentQuestionKey(document));
   };
   // Throttle rapid updates while BonTCF highlights text or redraws overlays.
   const schedule = () => {

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {currentAnswer, createReader} = require('../extension/auto-bontcf.js');
+const {currentAnswer, currentQuestionKey, createReader} = require('../extension/auto-bontcf.js');
 
 function element(text, options = {}) {
   return {
@@ -34,7 +34,7 @@ test('does not read before correction or when answer is hidden, wrong, ambiguous
     [option('Bonjour','x'),option('Merci','x')],[option('翻译','x')]])
       assert.equal(currentAnswer(doc(rows)),null);
 });
-test('manual mode produces no audio; auto speaks each question once',async()=>{
+test('manual mode produces no audio; auto speaks each question once per visit',async()=>{
   const played=[];const reader=createReader(async text=>played.push(text));
   const a={key:'question:1',text:'Bonjour'},b={key:'question:2',text:'Merci'};
   await reader.observe(a);
@@ -55,4 +55,35 @@ test('failed requests never loop, new questions still work',async()=>{
   await reader.observe(a);await reader.observe(a);
   await reader.observe({key:'b',text:'Merci'});
   assert.equal(calls,2);assert.deepEqual(errors,['offline','offline']);
+});
+
+test('revisiting a previously played question reads it again without duplicate playback',async()=>{
+  const played=[];const reader=createReader(async text=>played.push(text));
+  const a={key:'question:10',text:'Bonjour'}, b={key:'question:11',text:'Merci'};
+  reader.mode(true);
+  await reader.observe(a);
+  await reader.observe(b);
+  await Promise.all([reader.observe(a),reader.observe(a)]);
+  assert.deepEqual(played,['Bonjour','Merci','Bonjour']);
+});
+test('visiting an unanswered question resets the previous visit, but a transient null does not',async()=>{
+  const played=[];const reader=createReader(async text=>played.push(text));
+  const a={key:'question:10',text:'Bonjour'};
+  reader.mode(true);
+  await reader.observe(a,true,'question:10');
+  await reader.observe(null,true,'question:10');
+  await reader.observe(null,true,null);
+  await reader.observe(a,true,'question:10');
+  await reader.observe(null,true,'question:11');
+  await reader.observe(a,true,'question:10');
+  assert.deepEqual(played,['Bonjour','Bonjour']);
+});
+test('question identity uses only visible option containers, even before correction',()=>{
+  const fr=(id,opts={})=>element('Bonjour',{...opts,children:{'[data-canonical-id]':element('',{id})}});
+  const page=rows=>({querySelectorAll:s=>{
+    assert.equal(s,'.ew-options .ew-opt .ew-opt-header .ew-opt-fr');return rows;
+  },defaultView:{getComputedStyle:x=>x._style}});
+  assert.equal(currentQuestionKey(page([fr('10'),fr('10'),fr('11',{hidden:true})])),'question:10');
+  assert.equal(currentQuestionKey(page([fr('10'),fr('11')])),null);
+  assert.equal(currentQuestionKey(page([])),null);
 });
