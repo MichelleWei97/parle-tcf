@@ -1,0 +1,57 @@
+name: CI and GitHub Release
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: parle-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check JS, Python and manifest
+        run: bash scripts/check.sh
+      - name: Build packages
+        run: bash scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parle-packages
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 7
+  release:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: parle-packages
+          path: dist
+      - name: Publish version if not already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("extension/manifest.json"))["version"])')
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already published. Bump manifest version for a new release."
+            exit 0
+          fi
+          gh release create "$tag" dist/*.zip --target "$GITHUB_SHA" --title "Parle TCF $tag" --generate-notes

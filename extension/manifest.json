@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Parle · TCF 法语朗读",
+  "version": "1.1.0",
+  "description": "选中法语文字，即刻朗读。支持本机语音和可选 Google Cloud 高品质语音。",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "tts",
+    "storage",
+    "contextMenus",
+    "offscreen"
+  ],
+  "optional_host_permissions": [
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Parle · TCF"
+  },
+  "options_page": "popup.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://www.bontcf.com/practice/reading/dedupe*",
+        "https://bontcf.com/practice/reading/dedupe*"
+      ],
+      "js": [
+        "auto-bontcf.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "commands": {
+    "read-selection": {
+      "suggested_key": {
+        "default": "Alt+Shift+R",
+        "mac": "Alt+Shift+R"
+      },
+      "description": "朗读选中的法语"
+    },
+    "stop-reading": {
+      "suggested_key": {
+        "default": "Alt+Shift+X",
+        "mac": "Alt+Shift+X"
+      },
+      "description": "停止朗读"
+    }
+  }
+}
