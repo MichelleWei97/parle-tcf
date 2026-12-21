@@ -37,7 +37,48 @@
     <div id="native"><label for="voice">法语声音</label><select id="voice"><option value="">自动选择法语声音</option></select></div>
     <div id="cloud" hidden>
       <label for="cloudVoice">Google Cloud 声音</label>
-      <select id="cloudVoice"><option value="fr-FR-Neural2-A">Neural2 A</option><option value="fr-FR-Neural2-B">Neural2 B</option><option value="fr-FR-Neural2-C">Neural2 C</option><option value="fr-FR-Neural2-D">Neural2 D</option></select>
+      <select id="cloudVoice">
+        <optgroup label="Neural2 · 法国法语">
+          <option value="fr-FR-Neural2-A">Neural2 A</option>
+          <option value="fr-FR-Neural2-B">Neural2 B</option>
+          <option value="fr-FR-Neural2-C">Neural2 C</option>
+          <option value="fr-FR-Neural2-D">Neural2 D</option>
+        </optgroup>
+        <optgroup label="Chirp 3 HD · 女声">
+          <option value="fr-FR-Chirp3-HD-Achernar">Achernar · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Aoede">Aoede · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Autonoe">Autonoe · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Callirrhoe">Callirrhoe · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Despina">Despina · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Erinome">Erinome · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Gacrux">Gacrux · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Kore">Kore · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Laomedeia">Laomedeia · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Leda">Leda · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Pulcherrima">Pulcherrima · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Sulafat">Sulafat · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Vindemiatrix">Vindemiatrix · HD · 女声</option>
+          <option value="fr-FR-Chirp3-HD-Zephyr">Zephyr · HD · 女声</option>
+        </optgroup>
+        <optgroup label="Chirp 3 HD · 男声">
+          <option value="fr-FR-Chirp3-HD-Achird">Achird · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Algenib">Algenib · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Algieba">Algieba · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Alnilam">Alnilam · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Charon">Charon · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Enceladus">Enceladus · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Fenrir">Fenrir · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Iapetus">Iapetus · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Orus">Orus · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Puck">Puck · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Rasalgethi">Rasalgethi · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Sadachbia">Sadachbia · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Sadaltager">Sadaltager · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Schedar">Schedar · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Umbriel">Umbriel · HD · 男声</option>
+          <option value="fr-FR-Chirp3-HD-Zubenelgenubi">Zubenelgenubi · HD · 男声</option>
+        </optgroup>
+      </select>
       <label for="token">本地服务 Token</label>
       <input type="password" id="token" placeholder="终端显示的 Token" autocomplete="off">
       <p class="hint">凭据仅保存在本机。</p>

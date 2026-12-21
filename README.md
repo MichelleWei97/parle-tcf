@@ -19,7 +19,7 @@
 - 若列表没有合适的法国法语声音，在 Mac 系统设置 → Accessibility（辅助功能）→ Read & Speak（或 Spoken Content）→ System Voice 中下载 French (France) 语音。下载后重启 Chrome、检查插件语音列表。默认优先本机法语声音；如果只有在线语音，可能传送文本给其提供商。
 - 选择必须是实际网页文字；图片或 Canvas 中无法直接选中的答案不支持。不会自动判断题目的正确答案。站点如果限制选择或使用特殊 iframe，需要具体网址才能适配。Chrome 内置页面不支持浮动按钮。PDF 阅读器可能有额外限制。
 
-## 3. 可选：Google Cloud Neural2 语音
+## 3. 可选：Google Cloud Neural2 / Chirp 3 HD 语音
 
 这部分完全可选。只在对本机法语音色不满意时启用。它通过本地 Python 服务使用你自己的 Google Cloud 项目，不需要把 Google Cloud 凭据复制到 Chrome 扩展中。
 
@@ -52,14 +52,14 @@ python -m pip install -r requirements.txt
 python server.py
 ```
 
-终端会显示一个随机生成的本地 Token。复制该 Token（不是 Google API Key），打开 Chrome 插件，切换「Google Cloud」，选择 Neural2 声音，填入 Token，然后点保存并同意仅访问 localhost 的权限。点击试听。终端服务需要保持运行；按 Ctrl+C 停止。
+终端会显示一个随机生成的本地 Token。复制该 Token（不是 Google API Key），打开 Chrome 插件，切换「Google Cloud」，选择 Neural2 或 Chirp 3 HD 声音，填入 Token，然后点保存并同意仅访问 localhost 的权限。点击试听。终端服务需要保持运行；按 Ctrl+C 停止。
 
 下次使用只需再次进入 cloud 文件夹、激活 .venv、运行 python server.py。Token 不变。
 
 ### 成本与隐私
 
-- 本机模式不使用此付费 API。Google Cloud 模式只在点击朗读（或试听、快捷键）时发送所选的文本给 Google。
-- 根据 Google Cloud 的 Neural2 价格表，每月免费 100 万字符（可能变化，且需启用账单）：https://cloud.google.com/text-to-speech/pricing
+- 本机模式不使用此付费 API。Google Cloud 模式在手动朗读、试听、快捷键或开启自动模式后检测到正确答案时，发送对应法语文本给 Google。
+- 根据 Google Cloud 价格表，Neural2 和 Chirp 3 HD 的每月免费用量各为 100 万字符（可能变化，且需启用账单）：https://cloud.google.com/text-to-speech/pricing
 - 本机服务按 UTF-8 字节保守记录每月最多 700,000 字节的新文本生成请求；同一句话、同声音、同语速自动缓存 MP3，反复播放不再调用 Google API，重复次数也不增加请求。
 - 服务使用 UTC 月份统计。这不是 Google 官方账单上限；其他客户端/项目使用量、计费规则变化等不受本服务控制。建议另设 Google Cloud 预算提醒，了解预算提醒并非硬性费用封顶。
 - 本机服务监听 127.0.0.1:8765，需要随机 Token；不要对外暴露该端口或共享 Token。音频与用量数据保存在 `~/.parle-tcf/speech.sqlite3`（本机磁盘，未加密）；本地访问 Token 保存在 `~/.parle-tcf/token`。不要朗读机密文本。
@@ -105,3 +105,7 @@ bash scripts/update.sh "$HOME/Downloads/Parle-TCF/extension"
 默认路径需要与你实际 Chrome 加载的 extension 路径一致，脚本支持传入不同绝对路径。第一次运行 install.sh 会将 Python 服务部署到 ~/Library/Application Support/Parle TCF/cloud，安装依赖并注册 LaunchAgent，以后登录时自动启动。已有 ~/.parle-tcf 中的 Token、额度计数和音频缓存不变。Google ADC 登录不会被修改。脚本将更新扩展文件并备份旧扩展；完成后在 chrome://extensions/ 点击原扩展重新加载并刷新 BonTCF（Chrome 不会自动重新加载未打包扩展）。
 如果要停止服务，运行 `bash scripts/stop.sh`。该脚本不删除配置、缓存或凭据。
 release 对个人私有仓库可见；未发布到 Chrome Web Store。版本已存在时 CI 会继续执行，但不会覆盖已经发布的 Release。
+
+## 7. v1.3 新功能：法国法语 Chirp 3 HD
+
+在插件中选择 Google Cloud，再从语音下拉框内的 Chirp 3 HD 女声或男声分组选择。新增 30 种法国法语 (fr-FR) 音色，不包含 fr-CA；原 Neural2 音色仍保留。建议先试听 Kore、Aoede、Leda 或 Charon。语速、重复次数、手动和自动朗读均可用。切换音色会产生新的缓存键，仍与 Neural2 共用本地每月 700,000 UTF-8 字节上限。官方说明：https://docs.cloud.google.com/text-to-speech/docs/chirp3-hd

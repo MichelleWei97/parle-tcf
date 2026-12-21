@@ -1,4 +1,4 @@
-"""Personal, authenticated loopback-only Google Cloud Neural2 speech service."""
+"""Personal, authenticated loopback-only Google Cloud French speech service."""
 import base64
 import hashlib
 import hmac
@@ -11,7 +11,18 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VOICES = {f"fr-FR-Neural2-{letter}" for letter in "ABCD"}
+# France French only. Keep the original Neural2 choices for compatibility.
+# Chirp 3 HD names from Google Cloud's supported language list.
+CHIRP3_NAMES = (
+    "Achernar", "Achird", "Algenib", "Algieba", "Alnilam", "Aoede",
+    "Autonoe", "Callirrhoe", "Charon", "Despina", "Enceladus", "Erinome",
+    "Fenrir", "Gacrux", "Iapetus", "Kore", "Laomedeia", "Leda", "Orus",
+    "Puck", "Pulcherrima", "Rasalgethi", "Sadachbia", "Sadaltager", "Schedar",
+    "Sulafat", "Umbriel", "Vindemiatrix", "Zephyr", "Zubenelgenubi",
+)
+VOICES = {f"fr-FR-Neural2-{letter}" for letter in "ABCD"} | {
+    f"fr-FR-Chirp3-HD-{name}" for name in CHIRP3_NAMES
+}
 LIMIT = 700_000  # UTF-8 bytes: conservative limit below 1M characters
 DATA = Path.home() / ".parle-tcf"
 TOKEN_FILE = DATA / "token"
@@ -32,7 +43,7 @@ def validate(data):
     rate = data.get("rate")
     if not isinstance(text, str) or not 1 <= len(text.strip()) <= 1000:
         raise RequestError("文本长度必须为 1–1000 字符")
-    if voice not in VOICES:
+    if not isinstance(voice, str) or voice not in VOICES:
         raise RequestError("不支持的法语声音")
     if type(rate) not in (float, int) or not .5 <= rate <= 1.5:
         raise RequestError("无效语速")

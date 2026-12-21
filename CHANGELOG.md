@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.0
+- Added all 30 French (France) Chirp 3 HD voices, grouped by female/male, alongside the original Neural2 options.
+- Preserved playback speed, repeat, auto/manual reading, audio caching, and the shared monthly safety limit.
+
 ## v1.2.0
 - Redesigned the popup in a pastel cloud-and-puppy theme inspired by Cinnamoroll, including a CSS mascot, rounded controls, and a matching selection toolbar.
 - Preserved both reading modes, settings, cloud authentication, and playback behavior.
