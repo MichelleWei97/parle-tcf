@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.2
+- Added a drag handle to the selection toolbar, so it can be moved away from website highlight controls.
+- Keeps the moved position for subsequent selections on the page; double-click the handle to restore the default placement.
+
 ## v1.3.1
 - Fixed automatic reading when revisiting previously played questions, including after visiting an unanswered question.
 - Kept duplicate playback suppressed while staying on the same question.

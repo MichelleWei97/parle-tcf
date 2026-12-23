@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 for f in extension/*.js; do node --check "$f"; done
-node --test tests/auto.test.js
+node --test tests/*.test.js
 (cd cloud && python3 -m unittest -v)
 python3 - <<'PY'
 import json, pathlib, re
