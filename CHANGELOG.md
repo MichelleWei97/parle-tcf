@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.4.0
+- Added Google Docs reading for actual DOM selections and an explicit copy-and-read shortcut for canvas selections.
+- Added optional, revocable clipboard permission restricted to the Google Docs command; no background clipboard monitoring or document changes.
+
 ## v1.3.3
 - Unified the extension and popup name as Parle TCF and removed middle-dot punctuation from interface labels and documentation.
 

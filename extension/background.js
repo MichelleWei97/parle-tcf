@@ -1,6 +1,7 @@
+importScripts('docs-support.js');
 const DEFAULTS = {engine: 'native', voice: '', rate: 0.9, repeat: 1, floating: true, cloudVoice: 'fr-FR-Neural2-A', token: ''};
 const OFFSCREEN = 'offscreen.html';
-let creating, epoch = 0, controller;
+let creating, epoch = 0, controller, docsCommand = 0;
 const settings = async () => chrome.storage.local.get(DEFAULTS);
 chrome.storage.local.setAccessLevel({accessLevel: 'TRUSTED_CONTEXTS'}).catch(console.warn);
 chrome.runtime.onInstalled.addListener(() => {
@@ -11,7 +12,7 @@ async function offscreenExists() {
 }
 async function ensureOffscreen() {
   if (await offscreenExists()) return;
-  if (!creating) creating = chrome.offscreen.createDocument({url: OFFSCREEN, reasons: ['AUDIO_PLAYBACK'], justification: 'Play requested French speech audio'}).finally(() => creating = null);
+  if (!creating) creating = chrome.offscreen.createDocument({url: OFFSCREEN, reasons: ['AUDIO_PLAYBACK','CLIPBOARD'], justification: 'Play French speech and read copied text only on the explicit Google Docs shortcut with optional permission'}).finally(() => creating = null);
   await creating;
 }
 async function stop() {
@@ -81,14 +82,46 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === 'parle-read') run(info.selectionText, {tabId:tab.id, frameId:info.frameId});
 });
 chrome.commands.onCommand.addListener(async (cmd, tab) => {
+  const command = ++docsCommand;
   if (cmd === 'stop-reading') return stop();
+  if (cmd === 'read-docs-clipboard') {
+    const startEpoch = epoch;
+    const notice = message => chrome.tabs.sendMessage(tab.id,{type:'parle-docs-status',message},{frameId:0}).catch(()=>{});
+    const active = async () => {
+      const [current] = await chrome.tabs.query({active:true,lastFocusedWindow:true});
+      return current?.id === tab?.id && current?.url === tab?.url && ParleDocs.isDocsEditorUrl(current?.url);
+    };
+    await ParleDocs.readCopiedText({
+      tabId:tab?.id,url:tab?.url,
+      current:()=>command===docsCommand && startEpoch===epoch,
+      active,
+      allowed:()=>chrome.permissions.contains({permissions:['clipboardRead']}),
+      read:async()=>{
+        await ensureOffscreen();
+        if(command!==docsCommand || startEpoch!==epoch || !await active()) return {ok:false};
+        if(!await chrome.permissions.contains({permissions:['clipboardRead']})) return {ok:false};
+        if(command!==docsCommand || startEpoch!==epoch) return {ok:false};
+        return chrome.runtime.sendMessage({target:'docs-clipboard',type:'read'});
+      },
+      speak:async text=>{
+        try {await speak(text,{tabId:tab.id,frameId:0});notice('正在朗读已复制的文字');}
+        catch(error){notice(error.message);}
+      },
+      notice
+    });
+    return;
+  }
   if (cmd === 'read-selection' && tab?.id != null) {
+    if (ParleDocs.isDocsEditorUrl(tab.url)) {
+      try { await chrome.tabs.sendMessage(tab.id,{type:'parle-docs-shortcut'},{frameId:0}); } catch {}
+      return;
+    }
     // The focused frame handles the command, not every iframe.
     try { await chrome.tabs.sendMessage(tab.id, {type:'parle-shortcut'}); } catch {}
   }
 });
 chrome.runtime.onMessage.addListener((msg, sender, respond) => {
-  if (msg.target === 'audio' || sender.id !== chrome.runtime.id) return;
+  if (msg.target === 'audio' || msg.target === 'docs-clipboard' || sender.id !== chrome.runtime.id) return;
   const trusted = (sender.url || '').startsWith(chrome.runtime.getURL(''));
   if (msg.type === 'parle-config') {
     settings().then(s=>respond({floating:s.floating})).catch(()=>respond({floating:true})); return true;

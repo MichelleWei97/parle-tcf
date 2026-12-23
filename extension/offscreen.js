@@ -18,3 +18,17 @@ chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
     await player.play();respond({ok:true});
   })().catch(e=>{stop();respond({ok:false,error:e.message});});return true;
 });
+
+// Only the extension service worker invokes this after a Docs-only user shortcut.
+// Do not poll, write, store or log clipboard contents.
+chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
+  if(msg.target!=='docs-clipboard'||msg.type!=='read'||sender.id!==chrome.runtime.id||sender.tab) return;
+  const area=document.createElement('textarea');
+  try {
+    document.body.appendChild(area);
+    area.focus();
+    if(!document.execCommand('paste')) throw Error('无法读取剪贴板，请确认已授权并重新复制文字。');
+    respond({ok:true,text:area.value});
+  } catch(e) {respond({ok:false,error:e.message});}
+  finally {area.value='';area.remove();}
+});

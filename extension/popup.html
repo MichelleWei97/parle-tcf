@@ -96,6 +96,12 @@
     <label class="toggle"><span>选中文字时显示朗读按钮</span><input type="checkbox" id="floating" checked></label>
   </section>
 
+  <section>
+    <label for="docsPermission">Google Docs 朗读</label>
+    <p class="hint">复制法语选区后，按 Option/Alt + Shift + D 朗读。仅在该快捷键触发时读取剪贴板。</p>
+    <div class="actions"><button id="docsPermission" class="secondary" type="button">授权剪贴板朗读</button></div>
+    <p class="hint" id="docsPermissionStatus" role="status"></p>
+  </section>
   <section class="test">
     <label for="sample">♫ 试听法语</label>
     <textarea id="sample" rows="2">Je voudrais améliorer ma compréhension orale en français.</textarea>

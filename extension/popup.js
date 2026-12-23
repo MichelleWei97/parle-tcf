@@ -29,3 +29,20 @@ $('save').addEventListener('click',async()=>{try{await save();status('已保存�
 $('listen').addEventListener('click',async()=>{try{await save();status('准备朗读…');const r=await chrome.runtime.sendMessage({type:'parle-speak',text:$('sample').value});status(r?.ok?'正在朗读':r?.error||'朗读失败');}catch(e){status(e.message);}});
 $('stop').addEventListener('click',async()=>{await chrome.runtime.sendMessage({type:'parle-stop'});status('已停止');});
 init().catch(e=>status(e.message));
+
+const docsPermission={permissions:['clipboardRead']};
+async function renderDocsPermission(){
+  const granted=await chrome.permissions.contains(docsPermission);
+  $('docsPermission').textContent=granted?'撤销剪贴板授权':'授权剪贴板朗读';
+  $('docsPermissionStatus').textContent=granted?'已授权，仅 Google Docs 专用快捷键读取。':'未授权，不会读取剪贴板。';
+  return granted;
+}
+$('docsPermission').addEventListener('click',async()=>{
+  try{
+    // Request synchronously on the user's click, based on the rendered state.
+    if($('docsPermission').dataset.granted==='true') await chrome.permissions.remove(docsPermission);
+    else await chrome.permissions.request(docsPermission);
+    $('docsPermission').dataset.granted=String(await renderDocsPermission());
+  }catch(e){$('docsPermissionStatus').textContent=e.message;}
+});
+renderDocsPermission().then(granted=>$('docsPermission').dataset.granted=String(granted)).catch(e=>$('docsPermissionStatus').textContent=e.message);

@@ -108,6 +108,17 @@
 
 在插件设置中可选择声音、语速（默认 0.9×）、播放次数（默认 1 次），并点击保存。纯图片、Canvas 中不能选中的文字、部分 PDF 及 Chrome 内置页面不支持浮动朗读按钮。
 
+### Google Docs（1.4.0 起）
+
+Google Docs 的 Canvas 正文不能保证通过普通网页选区 API 取得文字。无需额外安装插件或配置 Google Cloud：
+
+1. 打开 Parle TCF 弹窗，在 Google Docs 朗读区域点击「授权剪贴板朗读」，同意 Chrome 的可选权限。
+2. 打开 Google Docs 编辑页面，选中需要朗读的法语，按 Command+C（Mac）或 Ctrl+C（Windows）复制。
+3. 按 Option+Shift+D（Mac）或 Alt+Shift+D（Windows）朗读已复制的文字。请确保复制的是你想朗读的内容。
+4. 对于能够获取真实 DOM 选区的 Docs 视图，也可尝试原快捷键 Option/Alt+Shift+R；如果无法获取，会提示使用复制快捷键。
+
+此功能只在 Google Docs 编辑页、主动触发专用快捷键且授予权限时读取剪贴板，不会自动监控或写入剪贴板，也不会编辑文档。使用相同的语音引擎、音色、语速、重复次数和缓存，单次最多 1000 字符。可在弹窗撤销剪贴板授权。未授权时仍可手动复制粘贴到试听框。快捷键冲突时，在 chrome://extensions/shortcuts 重新设置。
+
 ### 自动模式（BonTCF）
 
 1. 打开 [BonTCF 阅读去重题库](https://www.bontcf.com/practice/reading/dedupe) 新版页面。
