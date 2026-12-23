@@ -30,7 +30,7 @@
     #play{background:#d4e9ff;color:#345b85}#play:hover{background:#c6e2ff}#stop{background:#f8dce8;color:#8b4b73}
     #status{font:12px system-ui;max-width:240px;white-space:normal;padding:0 7px}
     #status:empty{display:none}
-    </style><div class="bar"><button id="move" title="拖动移动 · 双击恢复默认位置" aria-label="移动朗读框（方向键移动，回车恢复默认位置）">⠿</button><button id="play" title="朗读所选法语">🔊 朗读</button><button id="stop" title="停止">■</button><span id="status" role="status"></span></div>`;
+    </style><div class="bar"><button id="move" title="拖动移动 双击恢复默认位置" aria-label="移动朗读框（方向键移动，回车恢复默认位置）">⠿</button><button id="play" title="朗读所选法语">🔊 朗读</button><button id="stop" title="停止">■</button><span id="status" role="status"></span></div>`;
   document.documentElement.append(host);
   const play = root.querySelector('#play'), status = root.querySelector('#status'), move = root.querySelector('#move');
   function place(position) {

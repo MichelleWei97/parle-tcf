@@ -8,7 +8,7 @@ async function init(){
   const saved=await chrome.storage.local.get(defaults);
   const voices=await chrome.runtime.sendMessage({type:'parle-voices'}).catch(()=>[]);
   for(const v of voices||[]){
-    const o=new Option(v.voiceName+' · '+v.lang+(v.remote?' (在线)':''),v.voiceName);$('voice').add(o);
+    const o=new Option(v.voiceName+' '+v.lang+(v.remote?' (在线)':''),v.voiceName);$('voice').add(o);
   }
   for(const key of fields){if(key==='floating')$(key).checked=saved[key];else $(key).value=String(saved[key]);}
   rate();engine();

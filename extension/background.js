@@ -54,7 +54,7 @@ async function speak(raw, target) {
       if (id !== epoch) return;
       const reply = await chrome.runtime.sendMessage({target:'audio', type:'play', audio:data.audio, repeat});
       if (!reply?.ok) throw Error(reply?.error || '音频播放失败');
-      notify(target, data.cached ? '正在朗读 · 缓存' : '正在朗读 · Google Cloud');
+      notify(target, data.cached ? '正在朗读 缓存' : '正在朗读 Google Cloud');
     } catch (err) {
       if (err.name === 'AbortError' || id !== epoch) return;
       if (err instanceof TypeError) throw Error('无法连接本地服务，请确认 server.py 已启动。');

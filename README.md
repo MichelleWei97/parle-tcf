@@ -1,4 +1,4 @@
-# Parle · TCF 法语朗读插件
+# Parle TCF 法语朗读插件
 
 为 TCF Canada 法语学习者设计的 Chrome 扩展。选中文字即可朗读，也能在 BonTCF 阅读去重题库中自动朗读网站已经公布的正确答案。
 
@@ -8,7 +8,7 @@
 - **本地缓存**：相同文字、音色、语速重复播放无需重新请求 Google。
 - **无需构建**：直接安装到 Chrome，不需要 Node.js 或 npm。
 
-[下载最新版本（GitHub Releases）](https://github.com/MichelleWei97/parle-tcf/releases/latest) · [版本更新记录](CHANGELOG.md)
+[下载最新版本（GitHub Releases）](https://github.com/MichelleWei97/parle-tcf/releases/latest) | [版本更新记录](CHANGELOG.md)
 
 ## 目录
 
@@ -76,14 +76,14 @@
 2. 打开右上角 **Developer mode（开发者模式）**。
 3. 点击左上角 **Load unpacked（加载未打包的扩展程序）**，不是 Pack extension。
 4. 选择上一步复制的 `extension` 文件夹，即直接包含 `manifest.json` 的那一层。
-5. 确认列表出现 **Parle · TCF 法语朗读**，并且开关已启用。
+5. 确认列表出现 **Parle TCF**，并且开关已启用。
 6. 点击 Chrome 工具栏的拼图图标，将 Parle 固定到工具栏。
 
 官方参考：[Chrome 加载未打包扩展教程](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)。
 
 ### Step 3 — 试听
 
-打开 Parle 弹窗，保持语音引擎为 **本机 / Chrome · 免费**，点击 **试听 / 朗读**。听到法语后即可使用。若找不到法国法语声音，可在操作系统的语音设置中安装 French (France) 语音，然后重启 Chrome。
+打开 Parle 弹窗，保持语音引擎为 **本机 / Chrome 免费**，点击 **试听 / 朗读**。听到法语后即可使用。若找不到法国法语声音，可在操作系统的语音设置中安装 French (France) 语音，然后重启 Chrome。
 
 - Mac：系统设置 → 辅助功能 → Read & Speak（或 Spoken Content）→ 系统语音，下载法国法语声音。
 - Windows：设置 → 时间和语言 → 语音（或语言选项），添加法国法语语音；具体菜单可能随 Windows 版本而异。只有 Chrome 能访问的声音才会出现在扩展列表。
@@ -111,7 +111,7 @@
 ### 自动模式（BonTCF）
 
 1. 打开 [BonTCF 阅读去重题库](https://www.bontcf.com/practice/reading/dedupe) 新版页面。
-2. 打开 Parle 弹窗，将朗读模式选为 **自动 · BonTCF 正确答案**。
+2. 打开 Parle 弹窗，将朗读模式选为 **自动 BonTCF 正确答案**。
 3. 点击答案或「显示答案」。网站实际显示绿色正确选项（✓）后，插件会朗读该选项中的法语。
 
 即使你选错，也只朗读网站标记的正确答案。停留在同一道题时不会因页面滚动或重复渲染而重复播放；切换到另一题后再返回旧题，可以重新朗读已显示的正确答案。后台标签页不会自动朗读，手动功能在两种模式下均可使用。不读取隐藏答案，也不会替你作答。
@@ -302,7 +302,7 @@ cd "$HOME\Parle-TCF-source\cloud"
 Mac / Windows 操作完全相同。
 
 1. 点击 Chrome 工具栏上的 Parle 图标。
-2. 将 **语音引擎** 选择为 **Google Cloud · 高品质**。
+2. 将 **语音引擎** 选择为 **Google Cloud 高品质**。
 3. 在 Google Cloud 声音下选择音色，例如 Chirp 3 HD 的 Aoede、Kore、Leda 或 Charon。所有云端可选声音均为法国法语（`fr-FR`）；保留原 Neural2 音色。
 4. 将第 5 或第 6 节拿到的随机 Token 粘贴到 **本地服务 Token**。
 5. 点击 **保存设置**，若 Chrome 询问访问权限，只允许该插件连接自己的 `http://127.0.0.1:8765` 服务。

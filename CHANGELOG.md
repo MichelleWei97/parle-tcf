@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.3.3
+- Unified the extension and popup name as Parle TCF and removed middle-dot punctuation from interface labels and documentation.
+
 ## v1.3.2
 - Added a drag handle to the selection toolbar, so it can be moved away from website highlight controls.
 - Keeps the moved position for subsequent selections on the page; double-click the handle to restore the default placement.
