@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.4.1
+- Replay a correct answer when it is hidden and shown again on the same BonTCF question.
+- Keep duplicate playback suppressed for normal page redraws and preserve replay on question revisits.
+
 ## v1.4.0
 - Added Google Docs reading for actual DOM selections and an explicit copy-and-read shortcut for canvas selections.
 - Added optional, revocable clipboard permission restricted to the Google Docs command; no background clipboard monitoring or document changes.

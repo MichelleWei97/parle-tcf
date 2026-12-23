@@ -3,7 +3,7 @@
   const hint = document.getElementById('modeHint');
   function render() {
     hint.textContent = select.value === 'auto'
-      ? '自动检测 BonTCF 阅读去重题库已显示的正确答案，每次进入一题朗读一次，返回旧题可重听。手动朗读也可用。'
+      ? '自动检测 BonTCF 阅读去重题库已显示的正确答案，每次显示正确答案时朗读，隐藏后再次显示或返回旧题均可重听。手动朗读也可用。'
       : '手动模式：划线、快捷键或右键朗读。';
   }
   chrome.storage.local.get({readingMode:'manual'}).then(s => {

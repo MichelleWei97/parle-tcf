@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {currentAnswer, currentQuestionKey, createReader} = require('../extension/auto-bontcf.js');
+const {currentAnswer, currentQuestionKey, isShowAnswerButton, answerIsConcealed, createReader} = require('../extension/auto-bontcf.js');
 
 function element(text, options = {}) {
   return {
@@ -86,4 +86,42 @@ test('question identity uses only visible option containers, even before correct
   assert.equal(currentQuestionKey(page([fr('10'),fr('10'),fr('11',{hidden:true})])),'question:10');
   assert.equal(currentQuestionKey(page([fr('10'),fr('11')])),null);
   assert.equal(currentQuestionKey(page([])),null);
+});
+
+test('hide then show the same correct answer replays once each time',async()=>{
+  const played=[];const reader=createReader(async text=>played.push(text));
+  const key='question:10', a={key,text:'Bonjour'};
+  reader.mode(true);
+  await reader.observe(a,true,key);
+  await reader.observe(null,true,key,true);
+  await Promise.all([reader.observe(a,true,key),reader.observe(a,true,key)]);
+  await reader.observe(null,true,key,true);
+  await reader.observe(a,true,key);
+  assert.deepEqual(played,['Bonjour','Bonjour','Bonjour']);
+});
+test('background, manual mode, transient null and visible answer cannot rearm replay',async()=>{
+  const played=[];const reader=createReader(async text=>played.push(text));
+  const key='question:10',a={key,text:'Bonjour'};
+  reader.mode(true);
+  await reader.observe(a,true,key);
+  await reader.observe(null,false,key,true);
+  await reader.observe(null,true,null,true);
+  await reader.observe(null,true,key,false);
+  await reader.observe(a,true,key,true);
+  reader.mode(false);
+  await reader.observe(null,true,key,true);
+  reader.mode(true);
+  await reader.observe(a,true,key);
+  assert.deepEqual(played,['Bonjour']);
+});
+test('only one visible Show Answer button confirms the concealed state',()=>{
+  const page=buttons=>({querySelectorAll:selector=>{
+    assert.equal(selector,'button,[role="button"]');return buttons;
+  },defaultView:{getComputedStyle:x=>x._style}});
+  const show=element(' 显示答案 '),hide=element('隐藏答案'),hidden=element('显示答案',{hidden:true});
+  assert.equal(isShowAnswerButton(show,page([])),true);
+  assert.equal(isShowAnswerButton(hide,page([])),false);
+  assert.equal(answerIsConcealed(page([show,hide,hidden])),true);
+  assert.equal(answerIsConcealed(page([hide,hidden])),false);
+  assert.equal(answerIsConcealed(page([show,show])),false);
 });
