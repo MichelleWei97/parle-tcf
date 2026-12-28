@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.5.0
+- Added one-click copying of the displayed BonTCF question, French passage, four shuffled options, and visibly marked correct answer.
+- The draggable toolbar remains available without selecting text on reading and listening dedupe pages; no API calls or new permissions.
+
 ## v1.4.1
 - Replay a correct answer when it is hidden and shown again on the same BonTCF question.
 - Keep duplicate playback suppressed for normal page redraws and preserve replay on question revisits.
