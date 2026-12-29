@@ -14,7 +14,7 @@
   const clean = text => String(text || '').replace(/\s+/gu,' ').trim();
   function practicePage(hostname, pathname) {
     return ['www.bontcf.com','bontcf.com'].includes(hostname) &&
-      /^\/practice\/(reading|listening)\/dedupe(?:\/|$)/.test(pathname);
+      /^\/practice\/(reading|listening)\/(dedupe|flashcards)(?:\/|$)/.test(pathname);
   }
   function visible(el, doc) {
     if (!el || !el.getClientRects().length) return false;
@@ -30,7 +30,44 @@
     const text=clean(el.innerText ?? el.textContent);
     return /\p{Script=Han}/u.test(text) ? '' : text;
   }
-  function copyQuestion(doc) {
+  function isFlashcards(pathname) {
+    return /^\/practice\/(reading|listening)\/flashcards(?:\/|$)/.test(pathname);
+  }
+  function formatQuestion(question,source,rows,unrevealedMessage='请先点击「显示答案」') {
+    if(rows.length!==4 || rows.some(r=>!r.text) || rows.map(r=>r.label).join('')!=='ABCD')
+      return {error:'暂未识别到完整的 A/B/C/D 选项'};
+    const correct=rows.filter(r=>r.correct);
+    if(correct.length!==1) return {error:unrevealedMessage};
+    const lines=['题目：',question,'','原文：',source.length?source.join('\n\n'):'（当前未显示法语原文）','','选项：',
+      ...rows.map(r=>r.label+'. '+r.text+(r.correct?' ✅ 正确答案':'')),'','正确答案：'+correct[0].label+'. '+correct[0].text];
+    return {text:lines.join('\n'),hasSource:source.length>0};
+  }
+  function copyFlashcard(doc) {
+    const cards=[...doc.querySelectorAll('.card-stack .card')].filter(e=>visible(e,doc));
+    if(cards.length!==1) return {error:'请等待闪卡切换完成'};
+    const card=cards[0];
+    // BonTCF flashcards expose answer attributes before revealing them. Only read
+    // the attribute once the card is answered, when CSS visibly marks the option.
+    if(!card.classList.contains('answered')) return {error:'请先选择答案，显示正确选项'};
+    const questions=[...card.querySelectorAll('.question [data-field="fr"]')].map(e=>visibleFrench(e,doc)).filter(Boolean);
+    const kind=card.getAttribute('data-kind');
+    if(questions.length!==1 && !(questions.length===0 && kind==='listening'))
+      return {error:'暂未识别到闪卡题目，请刷新网页'};
+    const options=[...card.querySelectorAll('.zone-options .option-row')].filter(e=>visible(e,doc));
+    const rows=options.map(row=>({
+      label:visibleFrench(row.querySelector('.option-letter'),doc),
+      text:visibleFrench(row.querySelector('.option-text[data-field="fr"]'),doc),
+      correct:row.getAttribute('data-answer')==='correct'
+    }));
+    // An expanded, visible French passage/transcript only; never an answer explanation.
+    const source=[...card.querySelectorAll('.reading-passage:not(.passage--hidden):not(.passage--clamp) [data-field="fr"], .transcript-section.expanded [data-field="fr"]')].map(e=>visibleFrench(e,doc)).filter(Boolean);
+    const result=formatQuestion(questions[0]||'（当前未显示法语题干）',source,rows,'未识别到唯一已显示的正确选项');
+    if(result.text && !source.length && card.querySelector('.reading-passage.passage--clamp'))
+      result.text=result.text.replace('（当前未显示法语原文）','（原文处于折叠状态，请展开原文后再复制）');
+    return result;
+  }
+  function copyQuestion(doc,pathname='') {
+    if(isFlashcards(pathname)) return copyFlashcard(doc);
     const questions=[...doc.querySelectorAll('[data-field="content"]')].map(e=>visibleFrench(e,doc)).filter(Boolean);
     const options=[...doc.querySelectorAll('.ew-options .ew-opt')].filter(e=>visible(e,doc));
     if(questions.length!==1 || options.length!==4) return {error:'暂未识别到完整题目，请刷新网页'};
@@ -41,14 +78,8 @@
         visibleFrench(option.querySelector('.ew-opt-header .ew-opt-verdict'),doc)==='✓';
       return {label,text,correct};
     });
-    if(rows.some(r=>!r.text) || rows.map(r=>r.label).join('')!=='ABCD')
-      return {error:'暂未识别到完整的 A/B/C/D 选项'};
-    const correct=rows.filter(r=>r.correct);
-    if(correct.length!==1) return {error:'请先点击「显示答案」'};
     const source=[...doc.querySelectorAll('[data-field^="transcript:"]')].map(e=>visibleFrench(e,doc)).filter(Boolean);
-    const lines=['题目：',questions[0],'','原文：',source.length?source.join('\n\n'):'（当前未显示法语原文）','','选项：',
-      ...rows.map(r=>r.label+'. '+r.text+(r.correct?' ✅ 正确答案':'')),'','正确答案：'+correct[0].label+'. '+correct[0].text];
-    return {text:lines.join('\n'),hasSource:source.length>0};
+    return formatQuestion(questions[0],source,rows);
   }
   async function writeClipboard(text,doc,navigator) {
     try {
@@ -78,7 +109,7 @@
   let enabled = true, selected = '', timer, statusTimer, seq = 0;
   let manualPosition = null, drag = null;
   const bonHost=window.top===window && ['www.bontcf.com','bontcf.com'].includes(location.hostname);
-  const canCopy=()=>bonHost && practicePage(location.hostname,location.pathname) && !!document.querySelector('.ew-options .ew-opt');
+  const canCopy=()=>bonHost && practicePage(location.hostname,location.pathname) && !!document.querySelector(isFlashcards(location.pathname)?'.card-stack .card .option-row':'.ew-options .ew-opt');
   let wasCopyPage=false;
   const host = document.createElement('div');
   host.style.cssText = 'all:initial!important;position:fixed!important;z-index:2147483647!important;display:none!important;';
@@ -196,7 +227,7 @@
   play.addEventListener('click',()=>read(selected));
   copy.addEventListener('click',async()=>{
     if(!canCopy()) return;
-    const result=copyQuestion(document);
+    const result=copyQuestion(document,location.pathname);
     if(result.error){report(result.error);return;}
     try{
       await writeClipboard(result.text,document,navigator);

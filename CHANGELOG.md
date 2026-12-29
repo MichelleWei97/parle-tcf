@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.5.1
+- Extend one-click question copying to BonTCF reading and listening flashcards.
+- Read the flashcard answer only after it is visibly revealed; preserve displayed option order and omit collapsed/hidden passages.
+
 ## v1.5.0
 - Added one-click copying of the displayed BonTCF question, French passage, four shuffled options, and visibly marked correct answer.
 - The draggable toolbar remains available without selecting text on reading and listening dedupe pages; no API calls or new permissions.
