@@ -80,18 +80,84 @@
     };
   }
 
+  function pageMode(path) {
+    if (/^\/practice\/reading\/dedupe(?:\/|$)/.test(path)) return 'dedupe';
+    if (/^\/practice\/(reading|listening)\/flashcards(?:\/|$)/.test(path)) return 'flashcards';
+    return null;
+  }
+  function visibleElement(el,doc) {
+    if (!el || !el.getClientRects().length) return false;
+    for (let n=el;n && n.nodeType===1;n=n.parentElement) {
+      if (n.hidden || n.getAttribute('aria-hidden')==='true') return false;
+      const css=doc.defaultView.getComputedStyle(n);
+      if(css.visibility!=='visible'||css.display==='none'||Number(css.opacity)===0) return false;
+    }
+    return true;
+  }
+  function flashText(el,doc) {
+    if (!visibleElement(el,doc)) return '';
+    const text=normalize(el.innerText ?? el.textContent);
+    return /\p{Script=Han}/u.test(text) ? '' : text;
+  }
+  function flashcardState(doc) {
+    const cards=[...doc.querySelectorAll('.card-stack .card')].filter(card=>visibleElement(card,doc));
+    if(cards.length!==1) return null;
+    const card=cards[0];
+    const rows=[...card.querySelectorAll('.zone-options .option-row')].filter(row=>visibleElement(row,doc));
+    if(rows.length!==4) return null;
+    const opts=rows.map(row=>({
+      row,label:flashText(row.querySelector('.option-letter'),doc),
+      text:flashText(row.querySelector('.option-text[data-field="fr"]'),doc)
+    }));
+    if(opts.map(x=>x.label).join('')!=='ABCD' || opts.some(x=>!x.text)) return null;
+    const question=[...card.querySelectorAll('.question [data-field="fr"]')].map(el=>flashText(el,doc)).filter(Boolean).join(' ');
+    // A stable signature from only displayed text, independent of option shuffling.
+    const key='flashcard:'+JSON.stringify([card.getAttribute('data-kind')||'',question,opts.map(x=>x.text).sort()]);
+    const revealed=card.classList.contains('answered');
+    // The site uses .card.answered .option-row[data-answer="correct"] to color
+    // the correct row. Never inspect data-answer on an un-answered card.
+    if(!revealed) return {key,card,revealed:false,answer:null};
+    const correct=opts.filter(x=>x.row.getAttribute('data-answer')==='correct');
+    const answer=correct.length===1 && correct[0].text.length<=1000 ?
+      {key,text:correct[0].text} : null;
+    return {key,card,revealed:true,answer};
+  }
+  function createFlashcardReader(speak,onError=()=>{}) {
+    let enabled=false, pendingKey=null;
+    return {
+      mode(value){enabled=value===true;pendingKey=null;},
+      reset(){pendingKey=null;},
+      // Only a real option interaction on a still-concealed card can arm a read.
+      // Do not autoplay a card left open, a restored card, or a mere redraw.
+      arm(state) {
+        if(enabled && state && !state.revealed) pendingKey=state.key;
+      },
+      async observe(state,visible=true) {
+        if(!enabled||!visible||!state||!pendingKey) return false;
+        if(state.key!==pendingKey){pendingKey=null;return false;}
+        if(!state.revealed||!state.answer) return false;
+        // Clear before awaiting speech so that duplicate mutations/readbacks
+        // and asynchronous failures cannot generate repeat requests.
+        pendingKey=null;
+        try{await speak(state.answer.text);}catch(error){onError(error);}
+        return true;
+      }
+    };
+  }
+
   // Allows the deterministic detector/duplicate guard to be tested without a browser.
   if (typeof module === 'object' && module.exports) {
-    module.exports = {currentAnswer, currentQuestionKey, isShowAnswerButton, answerIsConcealed, createReader};
+    module.exports = {currentAnswer, currentQuestionKey, isShowAnswerButton, answerIsConcealed, createReader, pageMode, flashcardState, createFlashcardReader};
     return;
   }
 
-  if (!['www.bontcf.com','bontcf.com'].includes(location.hostname) ||
-      !/^\/practice\/reading\/dedupe(?:\/|$)/.test(location.pathname)) return;
-  const reader = createReader(async text => {
+  if (!['www.bontcf.com','bontcf.com'].includes(location.hostname)) return;
+  const speak = async text => {
     const reply = await chrome.runtime.sendMessage({type:'parle-speak', text});
     if (!reply?.ok) throw Error(reply?.error || '无法朗读正确答案');
-  }, error => {
+  };
+  const onError = error => {
+    if(/Extension context invalidated/i.test(error?.message||'')) return;
     console.warn('[Parle TCF 自动朗读]', error.message);
     // Show a compact status only on error, with no additional API requests.
     const notice = document.createElement('div');
@@ -100,13 +166,21 @@
     notice.style.cssText = 'position:fixed;bottom:18px;right:18px;max-width:300px;padding:10px 14px;border-radius:8px;background:#203e37;color:#fff;font:13px system-ui;z-index:2147483647;pointer-events:none;';
     document.documentElement.appendChild(notice);
     setTimeout(()=>notice.remove(),5000);
-  });
+  };
+  const reader=createReader(speak,onError);
+  const flashReader=createFlashcardReader(speak,onError);
 
   let enabled = false, pending = null, configGeneration = 0;
   const scan = () => {
     pending = null;
-    if (!enabled || document.visibilityState !== 'visible' ||
-        !/^\/practice\/reading\/dedupe(?:\/|$)/.test(location.pathname)) return;
+    if (!enabled || document.visibilityState !== 'visible') return;
+    const mode=pageMode(location.pathname);
+    if(mode==='flashcards'){
+      flashReader.observe(flashcardState(document));
+      return;
+    }
+    flashReader.reset();
+    if(mode!=='dedupe') return;
     const answer = currentAnswer(document);
     reader.observe(answer, true, currentQuestionKey(document), !answer && answerIsConcealed(document));
   };
@@ -119,19 +193,42 @@
   // This also handles a quick hide/show cycle between two throttled scans.
   document.addEventListener('click', event => {
     if (!enabled || !event.isTrusted || document.visibilityState !== 'visible' ||
-        !/^\/practice\/reading\/dedupe(?:\/|$)/.test(location.pathname)) return;
+        pageMode(location.pathname)!=='dedupe') return;
     const button = event.target?.closest?.('button,[role="button"]');
     if (!isShowAnswerButton(button,document) || currentAnswer(document)) return;
     reader.observe(null,true,currentQuestionKey(document),true);
     schedule();
   },true);
+  // Capture actual selection intent before BonTCF's event handlers mark the
+  // card answered. Pointer + click cover mouse/touch and accessible activation.
+  function armFlashcard(event) {
+    if(!enabled||!event.isTrusted||document.visibilityState!=='visible'||
+       pageMode(location.pathname)!=='flashcards') return;
+    const state=flashcardState(document);
+    if(!state || state.revealed) return;
+    if(event.type==='keydown'){
+      if(event.repeat||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||
+         !/^[a-d]$/i.test(event.key) ||
+         event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+    } else {
+      if(event.type==='pointerdown'&&event.button!==0) return;
+      const row=event.target?.closest?.('.zone-options .option-row');
+      if(!row || row.closest('.card')!==state.card) return;
+    }
+    flashReader.arm(state);
+    schedule();
+  }
+  window.addEventListener('pointerdown',armFlashcard,true);
+  window.addEventListener('click',armFlashcard,true);
+  window.addEventListener('keydown',armFlashcard,true);
   const observer = new MutationObserver(schedule);
   function setMode(value) {
     enabled = value === true;
     reader.mode(enabled);
+    flashReader.mode(enabled);
     if (enabled) {
       observer.observe(document.documentElement, {subtree:true, childList:true, characterData:true, attributes:true,
-        attributeFilter:['class','hidden','aria-hidden','data-canonical-id','style']});
+        attributeFilter:['class','hidden','aria-hidden','data-canonical-id','data-answer','data-kind','style']});
       schedule();
     } else {
       observer.disconnect();
@@ -148,5 +245,8 @@
   chrome.runtime.sendMessage({type:'parle-auto-config'}).then(reply => {
     if (configGeneration === 0) setMode(reply?.enabled);
   }).catch(() => {});
-  document.addEventListener('visibilitychange',schedule);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState!=='visible')flashReader.reset();
+    schedule();
+  });
 })();

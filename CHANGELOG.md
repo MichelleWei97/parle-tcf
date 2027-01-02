@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.0
+- Automatically read the visibly revealed correct option after selecting an answer on BonTCF reading and listening flashcards in Auto mode.
+- Support mouse, touch and A/B/C/D keyboard selection; prevent duplicate playback on redraws or already answered cards. Keep the original dedupe reader, voice and repeat settings.
+
 ## v1.5.1
 - Extend one-click question copying to BonTCF reading and listening flashcards.
 - Read the flashcard answer only after it is visibly revealed; preserve displayed option order and omit collapsed/hidden passages.

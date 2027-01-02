@@ -1,6 +1,6 @@
 # Parle TCF 法语朗读插件
 
-为 TCF Canada 法语学习者设计的 Chrome 扩展。选中文字即可朗读，也能在 BonTCF 阅读去重题库中自动朗读网站已经公布的正确答案。
+为 TCF Canada 法语学习者设计的 Chrome 扩展。选中文字即可朗读，也能在 BonTCF 阅读去重题库及阅读/听力闪卡中自动朗读网站已经公布的正确答案。
 
 - **手动朗读**：划线、右键或快捷键。
 - **自动朗读**：显示正确答案后播放，返回旧题也能重听。
@@ -127,11 +127,11 @@ Google Docs 的 Canvas 正文不能保证通过普通网页选区 API 取得文�
 
 ### 自动模式（BonTCF）
 
-1. 打开 [BonTCF 阅读去重题库](https://www.bontcf.com/practice/reading/dedupe) 新版页面。
+1. 打开 [BonTCF 阅读去重题库](https://www.bontcf.com/practice/reading/dedupe) 新版页面，或 [阅读闪卡](https://www.bontcf.com/practice/reading/flashcards)、[听力闪卡](https://www.bontcf.com/practice/listening/flashcards)。
 2. 打开 Parle 弹窗，将朗读模式选为 **自动 BonTCF 正确答案**。
 3. 点击答案或「显示答案」。网站实际显示绿色正确选项（✓）后，插件会朗读该选项中的法语。
 
-即使你选错，也只朗读网站标记的正确答案。停留在同一道题时，点击「隐藏答案」再点击「显示答案」可重新朗读正确答案，每次重新显示播放一次。滚动、普通 DOM 重绘或高亮不会重复触发；切换到另一题后再返回旧题，也可重新朗读已显示的正确答案。后台标签页不会自动朗读，手动功能在两种模式下均可使用。不读取隐藏答案，也不会替你作答。
+闪卡模式中，点击任意一个选项或按 A/B/C/D，网站公布正确选项后自动朗读一次（仍遵循设置中的重复次数）。已经打开的已答卡片、评分、翻页或页面重绘不会误触发；重新作答同一道闪卡时可以再次朗读。即使你选错，也只朗读网站标记的正确答案。阅读去重题库中，停留在同一道题时，点击「隐藏答案」再点击「显示答案」可重新朗读正确答案，每次重新显示播放一次。滚动、普通 DOM 重绘或高亮不会重复触发；切换到另一题后再返回旧题，也可重新朗读已显示的正确答案。后台标签页不会自动朗读，手动功能在两种模式下均可使用。不读取隐藏答案，也不会替你作答。
 
 ## 4. 可选：配置 Google Cloud
 
@@ -380,7 +380,7 @@ bash scripts/update.sh
 | --- | --- |
 | Chrome 提示没有 manifest.json | 选择直接包含 manifest.json 的 extension 文件夹，不是整个 ZIP 或项目根目录。 |
 | 没有显示朗读小按钮 | 刷新网页；确认扩展已启用、浮动按钮已开启。也可右键或使用快捷键。 |
-| 点击显示答案没有自动朗读 | 确认已选择自动模式、在 BonTCF 阅读去重题库新版页面、正确选项已显示。切到另一题后返回可重新播放，更新后须重新加载扩展并刷新网页。 |
+| 点击显示答案没有自动朗读 | 确认已选择自动模式，在 BonTCF 阅读去重题库新版页面或阅读/听力闪卡，正确选项已显示。闪卡需要先实际选择答案。切到另一题后返回可重新播放，更新后须重新加载扩展并刷新网页。 |
 | gcloud 找不到命令 | 安装或重新安装 Google Cloud CLI；关闭并重新打开终端。Windows 也可使用 Google Cloud SDK Shell。 |
 | Google 登录成功但 ADC 不存在 | 另行执行 `gcloud auth application-default login`，同意 Cloud 权限，再设置 quota project。 |
 | 本地服务 Token 无效 | 重新读取自己的 `~/.parle-tcf/token`（Windows: `$HOME\.parle-tcf\token`），重新填写保存；不要填 Google API Key。 |

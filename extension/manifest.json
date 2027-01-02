@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Parle TCF",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "选中法语文字，即刻朗读。支持本机语音和可选 Google Cloud 高品质语音。",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -35,8 +35,8 @@
     },
     {
       "matches": [
-        "https://www.bontcf.com/practice/reading/dedupe*",
-        "https://bontcf.com/practice/reading/dedupe*"
+        "https://www.bontcf.com/practice/*",
+        "https://bontcf.com/practice/*"
       ],
       "js": [
         "auto-bontcf.js"
